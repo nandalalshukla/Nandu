@@ -1,10 +1,13 @@
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 import { getPublishedPosts } from "@/lib/blog";
 import { getPostContent } from "@/lib/content";
+import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import readingTime from "reading-time";
 
-export default async function BlogPost(props: any) {
+export default async function BlogPost(props: {
+  params: Promise<{ slug: string }>;
+}) {
   const params = await props.params;
 
   const posts = await getPublishedPosts();
@@ -15,7 +18,7 @@ export default async function BlogPost(props: any) {
     return p.slug === params.slug.toLowerCase();
   });
 
-  if (!post) return <div>Not found</div>;
+  if (!post) notFound();
 
   const content = await getPostContent(post.id);
   const stats = readingTime(content);
